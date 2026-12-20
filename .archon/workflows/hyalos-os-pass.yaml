@@ -1,0 +1,20 @@
+name: hyalos-os-pass
+description: >
+  Hands a waiting hyalOS task the identifier the customer's notary printed, with
+  `hyalos pass-authorisation`. One bash node and no model, so no model provider sees the identifier.
+  It needs no agent credential: the thin CLI runs as you and decides nothing. See
+  docs/operations/archon.md.
+  Run with: archon workflow run hyalos-os-pass --input task=<v1 task id> --input authorisation=<identifier>
+inputs:
+  task:
+    description: The v1 task id hyalos-os-task's start node answered.
+  authorisation:
+    description: The 64-character identifier the customer's notary printed for that task's identity.
+nodes:
+  - id: pass
+    bash: |
+      # Archon hands a bash node each declared input as the variable INPUTS_<NAME>; it does not
+      # substitute $INPUTS.<name> into bash. Assigned unquoted, then quoted where used.
+      task=$INPUTS_TASK
+      authorisation=$INPUTS_AUTHORISATION
+      hyalos pass-authorisation "$task" "$authorisation"
