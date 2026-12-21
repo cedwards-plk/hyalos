@@ -16,7 +16,7 @@ flowchart LR
 
 Use numbered merge order for overlapping edits. Rebase each on the preceding merge. Slice 3 uses the existing foreground customer commands for readiness. Slice 4 can exercise an isolated enrolment independently.
 
-Estimated effort is `size:m` for Slices 1, 6 and 8 and `size:l` for Slices 2, 3, 4, 5 and 7. Arrange owners and disposable hosts before starting the installed checks.
+Estimated effort is `size:m` for Slices 1, 5, 6 and 8 and `size:l` for Slices 2, 3, 4 and 7. Arrange owners and disposable hosts before starting the installed checks.
 
 ## Traceability
 
@@ -40,6 +40,8 @@ Example rows (S-NN.k.eN) follow their criterion's slices.
 | Every merge | Keep `core/` unchanged and preserve v1 coding, CLI JSON, MCP and workflow interfaces (design.md §1 and public-api). Run relevant context.md §4 checks with history, outside packaging targets. Record skips separately. Require nonzero matching test counts, inspect named cases, and treat every skipped, ignored or unavailable required check as blocked. |
 | Checks | Run from the repository root. Before implementation, each new script or guide check would fail because its target is absent. New fixture commands below are delivered by their slice, use isolated state and fail on a missed assertion. Expect exit 0 and no failures unless specified. Exercise each listed example at the level in design.md §6. |
 | Owners | Only consenting owners perform installation, service changes, decisions, credential handling, paid calls and deliveries on disposable Linux systems. No unattended trials or automatic retries of submissions, handoffs, authorisations or deliveries. Use only public inputs and the dedicated test destination (design.md integration, infra and security). |
+| CI | Every new test script runs in CI from the slice that adds it (design.md §6). Checks that need KVM, root systemd, a live customer or a paid call run on the project's test host and are recorded against their IDs. |
+| Layout | `preview/` holds the operator's build, readiness and trial scripts: not trusted core, not in the binary. Slice 2 adds its row to CLAUDE.md's "Where things are". The notary's unit files live in `hyalos-os/notary/systemd/` (ADR-0130). |
 | Evidence | Keep raw evidence private. Record sanitised verdicts and required fields from design.md §2 Trial and guide and observability, including separate setup, submission, completion and job times, available inference counts and costs. No secrets, handoff values, raw inputs or replies in logs or published results. Skipped live proof earns no credit. |
 
 ---
@@ -59,7 +61,7 @@ Archon shows who can act even while status stays working. A user can resume obse
 
 ### Contracts
 
-See `design.md` §2 Archon wait, §4 v1 task, integration and public-api. Poll by numeric id every 30 seconds up to 120 times by default. Preserve both overrides.
+See `design.md` §2 Archon wait, §4 v1 task, integration and public-api. The waiting messages the script parses are ADR-0158's fixed set. Poll by numeric id every 30 seconds up to 120 times by default. Preserve both overrides.
 
 ### Stop conditions
 
@@ -81,7 +83,7 @@ Expect clean syntax, successful fixture assertions and passing runner tests.
 
 ### Pattern to follow
 
-`.archon/scripts/hyalos-wait.sh:22`, `.archon/workflows/hyalos-os-task.yaml:37`, `core/hyalos/tests/os_agent.rs:882`.
+`.archon/scripts/hyalos-wait.sh:22`, `.archon/workflows/hyalos-os-task.yaml:37`, `core/hyalos/tests/os_agent.rs:882`, `docs/adr/0158-the-agent-hands-a-waiting-task-the-customers-authorisation.md` (the waiting messages).
 
 ### Suggested path
 
@@ -111,7 +113,7 @@ A builder can stage a pinned preview and detect a changed or incomplete copy bef
 
 ### Contracts
 
-See `design.md` §2 Local build and check including the entire named file list, §§3–4 Preview and infra. Preserve a separate trusted inventory and its digest. Customer checks use independent sources.
+See `design.md` §2 Local build and check including the entire named file list, §§3–4 Preview and infra. Preserve a separate trusted inventory and its digest. Customer checks use independent sources. The set is built locally because `release.yml` publishes only the engine and the verifier (ADR-0111, ADR-0131).
 
 ### Stop conditions
 
@@ -148,7 +150,7 @@ Default route. You may deviate if every mandatory item still holds; record why.
 ### Files
 
 - Create `preview/build.py`, `preview/test_build.py`.
-- Modify `docs/operations/hyalos-tasks.md`.
+- Modify `docs/operations/hyalos-tasks.md`, `.github/workflows/ci.yml` (run `test_build.py`), `CLAUDE.md` (a "Where things are" row for `preview/`).
 
 ---
 
@@ -208,7 +210,7 @@ Default route. You may deviate if every mandatory item still holds; record why.
 ### Files
 
 - Create `preview/readiness.py`, `preview/test_readiness.py`.
-- Modify `docs/operations/hyalos-tasks.md`.
+- Modify `docs/operations/hyalos-tasks.md`, `.github/workflows/ci.yml` (run `test_readiness.py`).
 
 ---
 
@@ -227,12 +229,13 @@ A Linux customer can supervise the same enrolled notary and see whether schedule
 
 ### Contracts
 
-See `design.md` §2 Customer supervision, §4 Canary, §5 Prepare and restore and infra. Use absolute binaries, persistent private state, separate customer credential file, restart on failure and a 12-hour oneshot timer.
+See `design.md` §2 Customer supervision and Continuity checks, §4 Canary, §5 Prepare and restore and infra. Add `notary --existing`: a start that refuses to make the signing key, the transport key or the sequences file and exits nonzero without writing. Record it in ADR-0162 (the next free number at the time of writing), Proposed with the slice and Accepted in its last commit, with its row in `docs/adr/README.md` and in CLAUDE.md's `hyalos-os/` row. Units: absolute binaries, `--existing`, persistent private state, separate customer credential file, restart on failure and a 12-hour oneshot timer for `canary check`. This is the Linux part of #618 only: no launchd and no release binary.
 
 ### Stop conditions
 
 - Stop if a contract this slice depends on has drifted from `context.md` (preflight).
 - Stop rollout if keys, pins, enrolment or spent budget cannot be preserved, or a unit could initialise missing state, authorise or reset (design.md §§2, 7 R2).
+- Stop if `--existing` would need a change to the record, the wire between operator and notary, or the attest protocol.
 
 ### Verify
 
@@ -241,12 +244,12 @@ cargo build --release --locked --manifest-path hyalos-os/Cargo.toml -p attest -p
 cargo build --release --locked --manifest-path hyalos-os/Cargo.toml -p hyalos-testkit --bin standin
 cargo build --release --locked --manifest-path hyalos-os/Cargo.toml -p hyalos-testkit --features forge-ticket --bin forging-notary
 cargo test --release --locked --manifest-path hyalos-os/Cargo.toml -p attest --test notary canary_
+cargo test --release --locked --manifest-path hyalos-os/Cargo.toml -p attest --test notary existing_
 cargo test --release --locked --manifest-path hyalos-os/Cargo.toml -p attest --lib canary_freshness_has_no_tolerance
-python3 -I preview/systemd/test_units.py
-python3 -I preview/systemd/test_services.py
+python3 -I hyalos-os/notary/systemd/test_units.py
 ```
 
-Expect successful test builds and passing guard, clock-boundary and session tests outside the candidate. On an isolated customer system with rendered system units enabled, run before and after logout and restart:
+Expect successful test builds and passing `--existing`, clock-boundary, session and unit-file tests outside the candidate. CI's `hyalos-os` job runs the cargo tests; the lint job runs `test_units.py`. On an isolated customer system with rendered system units enabled, run before and after logout and restart:
 
 ```bash
 systemctl is-active hyalos-notary.service
@@ -257,24 +260,25 @@ canary status --dir "$NOTARY_DIR"
 
 Expect two active units, the last scheduled exit and separately fresh (0) or not fresh (1).
 
-- S-04.1.e1–e2 — Confirm listener and timer execution after logout and reboot. Require a recorded trigger and completed invocation timestamp before interpreting its exit. Exercise design §2 Continuity checks, including loss of the last unspent round, both canary files individually and together, and a missing external reference. Stop service and timer on unexplained loss. Interrupt the service in the test environment. Check restored listener, both public pins and unchanged private ticket balances. Missing persistent state or changed pin must prevent restart.
+- S-04.1.e1–e3 — Confirm listener and timer execution after logout and reboot. Require a recorded trigger and completed invocation timestamp before interpreting its exit. Interrupt the service in the test environment. Check restored listener, both public pins and unchanged private ticket balances. Remove the signing key, the transport key and the sequences file one at a time from a copy: `notary --existing` exits nonzero, the directory is unchanged and systemd stops after its start limit. Remove both canary files: sessions are refused until a recorded pass.
 - S-04.2.e1–e2 — Request sessions in isolated enrolled fixtures. A fresh pass permits remaining checks only. Check inclusive ages 0 and 86,400 at fixed time. Independently compare CANARY_WINDOW_SECONDS in hyalos-os/attest/src/lib.rs to literal 86,400. Require refusal at 86,401. Missing, malformed, future, older, held and latched states refuse without spending. Show customer action, distinguish failed check startup from stored freshness and never schedule reset.
 
 ### Pattern to follow
 
-`hyalos-os/notary/src/bin/notary.rs:9`, `hyalos-os/notary/src/bin/canary.rs:3`, `hyalos-os/attest/tests/notary.rs:823`.
+`hyalos-os/notary/src/bin/notary.rs:9`, `hyalos-os/notary/src/bin/notary.rs:176` (the existing refusal of a key without its sequences), `hyalos-os/notary/src/bin/canary.rs:3`, `hyalos-os/attest/tests/notary.rs:823`.
 
 ### Suggested path
 
 Default route. You may deviate if every mandatory item still holds; record why.
 
-1. Separate one-time bootstrap from guarded starts. Omit stdin-close. Document safe status and customer-only recovery.
+1. Add `--existing` and its tests first. Separate one-time foreground bootstrap from supervised starts. Omit stdin-close. Document safe status and customer-only recovery.
 2. Rehearse unit replacement and rollback with the same state. Leave stopped on unknown compatibility.
 
 ### Files
 
-- Create `preview/systemd/` with notary service, canary service and timer templates, startup guard and fixture checks in `test_units.py` and lifecycle checks in `test_services.py`.
-- Create `docs/operations/hyalos-customer-services.md`.
+- Create `hyalos-os/notary/systemd/` with notary service, canary service and timer templates and `test_units.py` (rendered units name absolute paths, pass `--existing`, omit `--stop-on-stdin-close` and schedule no reset or authorisation).
+- Create `docs/adr/0162-the-supervised-notary-starts-only-on-existing-state.md`, `docs/operations/hyalos-customer-services.md`.
+- Modify `hyalos-os/notary/src/bin/notary.rs`, `hyalos-os/attest/tests/notary.rs`, `docs/adr/README.md`, `CLAUDE.md`, `.github/workflows/ci.yml`.
 
 ---
 
@@ -284,7 +288,7 @@ Issue: #651 · Depends on: Slice 1, Slice 3, Slice 4 · Stories: S-05 · Map: Su
 
 ### Outcome
 
-A developer can submit and retrieve an advisory result from each demonstrated client, with a dated version and compatibility verdict.
+A developer can submit and retrieve an advisory result from Archon and from Hermes over MCP on the installed candidate, with dated versions.
 
 ### Acceptance
 
@@ -293,22 +297,28 @@ A developer can submit and retrieve an advisory result from each demonstrated cl
 
 ### Contracts
 
-See `design.md` §2 Hermes probe and Client actions, §5 Submit, reconnect and verify, integration, security and public-api. Keep ADR-0073. The workflow uses start, status and result. Any agent credential still has access to pass_authorisation.
+See `design.md` §2 Hermes check and Client actions, §5 Submit, reconnect and verify, integration, security and public-api. Keep ADR-0073: Hermes is demonstrated over MCP 2026-07-28 only, with no CLI path. The workflow uses start, status and result. Any agent credential still has access to pass_authorisation; the Hermes profile leaves it off its allowlist.
 
 ### Stop conditions
 
 - Stop if a contract this slice depends on has drifted from `context.md` (preflight).
-- Stop the demonstration on ambiguous revision, exposed handoff, unrestricted Hermes CLI access or unapproved live dependencies (design.md §7 R3 and security).
+- Stop the demonstration on an `initialize` fallback, an ambiguous revision, an exposed handoff or unapproved live dependencies (design.md §7 R3 and security).
 - Stop before another start on a lost reply until reconciled locally (design.md integration).
 
 ### Verify
 
 ```bash
-python3 -I preview/test_clients.py
 cargo test --locked -p hyalos --test os_mcp
 ```
 
-Expect passing branch, restriction and tool tests. For the opted-in Archon demonstration launch once, then use the returned numeric task in another terminal:
+Expect passing tool tests. In the Hermes host, before any submission:
+
+```bash
+hermes --version
+hermes -p hyalos mcp test hyalos
+```
+
+Expect the recorded version, every server tool discovered, and no `server/discover rejected` or `initialize` fallback in the profile's log. For the opted-in Archon demonstration launch once, then use the returned numeric task in another terminal:
 
 ```bash
 DO_NOT_TRACK=1 archon workflow run hyalos-os-task --workflow-source . --no-worktree
@@ -318,25 +328,26 @@ hyalos result "$TASK" --json
 
 Expect three identifiers, same-id completion and a succeeded result with matching identity, program, record digest and path.
 
-- S-05.1.e1–e2 — Exercise both exchanges with fixtures. Before live submission capture installed Hermes version and sanitised method, revision and verdict. Require stateless 2026-07-28 metadata on every MCP request. A refused older initialize selects CLI-only. Verify fixed argv, only the returned task id, refusal of another valid id and denied shell and file access with dummies. Demonstrate the selected path from Hermes itself.
+- S-05.1.e1 — Record Hermes's version, its MCP SDK version and the tools it discovers, and check its log for an `initialize` fallback. The 2026-12-20 check (Hermes 1.0.3, MCP SDK 2.3.0, 8 tools, task 180; #656 and the PR #655 comment) is the baseline. Repeat it on the candidate, and change `docs/operations/mcp.md` only if a result differs. Demonstrate from Hermes itself.
+- S-05.1.e2 — Cite the server's existing refusal of `initialize` (-32601, `core/hyalos/src/mcp/mod.rs:418-423`, unit test at `:973`). Nothing new is built.
 - S-05.2.e1 — For each client time launch to all identifiers and to completion separately. Use the four public package lines once. Check operator signature, customer authorisation of exact identity, private human relay, reconnect and one job. Compare submission with 600 seconds strictly.
 - S-05.2.e2 — In a fresh, isolated operator setup with a separate unsigned waiting task supersede the passed round. Confirm first identifier stands, have the user stop the underlying task and start afresh. Compare the newly returned identity and have the customer authorise that exact task before any new handoff. No automatic retry.
 
 ### Pattern to follow
 
-`docs/operations/mcp.md:28`, `docs/operations/archon.md:26`, `docs/plans/hyalos-kernel-agent/progress/slice-06.md:84`.
+`docs/operations/mcp.md:52`, `docs/operations/archon.md:26`, `docs/plans/hyalos-kernel-agent/progress/slice-06.md:84`, [#656](https://github.com/hyaloslabs/hyalos/pull/656).
 
 ### Suggested path
 
 Default route. You may deviate if every mandatory item still holds; record why.
 
-1. Probe without submission. Document exact installed invocation and restrictions for the selected branch.
+1. Check Hermes without submission. Document the profile: its MCP server entry with `protocol: stateless`, its tool allowlist without `pass_authorisation`, and no terminal or file tools.
 2. Test dummy values for leakage before real handoff. Record both demonstrations and limitations.
 
 ### Files
 
-- Create `preview/test_clients.py`, tested Hermes configuration under `preview/hermes/` and `docs/operations/hermes.md`.
-- Modify `docs/operations/archon.md`, `docs/operations/mcp.md`.
+- Create `docs/operations/hermes.md`.
+- Modify `docs/operations/archon.md`, and `docs/operations/mcp.md` only if the re-check differs.
 
 ---
 
@@ -354,7 +365,7 @@ An author can generate a Python SDK and test a record counter with public fixtur
 
 ### Contracts
 
-See `design.md` §2 Offline example and §5 Author locally. The harness enforces byte limits and counts locally, stubs reads and finish and rejects inference and effects.
+See `design.md` §2 Offline example and §5 Author locally. The harness takes every limit from `generate.parse` on the contract's bytes, enforces them locally, stubs reads and finish and rejects inference and effects. Its README says a pass proves nothing about what the monitor enforces in a live run.
 
 ### Stop conditions
 
@@ -389,6 +400,7 @@ Default route. You may deviate if every mandatory item still holds; record why.
 ### Files
 
 - Create `hyalos-os/tasks/count/` with contract, SDK, script, fixtures, test_count.py and README.
+- Modify `.github/workflows/ci.yml` (run `test_count.py` and the SDK check).
 
 ---
 
@@ -451,6 +463,7 @@ Default route. You may deviate if every mandatory item still holds; record why.
 ### Files
 
 - Create `preview/trials.py`, `preview/test_trials.py`, `docs/operations/hyalos-preview-evidence.md`.
+- Modify `.github/workflows/ci.yml` (run `test_trials.py`).
 
 ---
 

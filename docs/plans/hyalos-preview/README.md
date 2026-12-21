@@ -14,7 +14,7 @@
 
 A developer on a clean x86-64 Linux KVM host should be able to install a matched preview, run the advisory task from Archon or Hermes, understand a wait, reconnect and verify the record. A task author should be able to test another bounded task without editing Rust. Preserve v1’s engine and coding path. The [previous live proof](../hyalos-kernel-agent/progress/slice-06.md) used a prepared host, private install scripts and one person in three roles.
 
-Cover eight independently testable changes, in order. Show progress and recovery in Archon. Build matched local artifacts. Guide fresh installation and upgrade. Supervise the customer notary and canary on Linux (the Linux subset of [#618](https://github.com/hyaloslabs/hyalos/issues/618)). Demonstrate both clients. Probe the installed Hermes MCP revision first per ADR-0073. If incompatible, demonstrate Hermes invoking the existing thin CLI through fixed commands with the agent’s user controlling handoff. Record CLI-only support accurately. Teach authoring with the existing SDK. Exercise an installed candidate and rollback. Publish the preview guide and evidence. Target submission in under ten minutes on a prepared host and ten consecutive end-to-end successes in a controlled environment. Measure cold setup separately.
+Cover eight independently testable changes, in order. Show progress and recovery in Archon. Build matched local artifacts. Guide fresh installation and upgrade. Supervise the customer notary and canary on Linux (the Linux subset of [#618](https://github.com/hyaloslabs/hyalos/issues/618)), with a notary that refuses to start on missing state rather than an external guard. Demonstrate both clients over MCP. Hermes Agent 1.0.3 already speaks revision 2026-07-28 and ran the advisories task end to end on 2026-12-20 ([#656](https://github.com/hyaloslabs/hyalos/pull/656)), so Hermes is re-checked on the candidate per ADR-0073 and has no CLI path. Teach authoring with the existing SDK. Exercise an installed candidate and rollback. Publish the preview guide and evidence. Target submission in under ten minutes on a prepared host and ten consecutive end-to-end successes in a controlled environment. Measure cold setup separately.
 
 No new substrate, daemon architecture, inference protocol, production release or claim of independent review. No change to the trust boundary or coding workflow. The operator keeps secrets and decisions, the customer controls authorisation and verification. Label any single-maintainer simulation. Use public inputs and a dedicated test destination. Keep external review tracked separately in #63 and #491.
 
@@ -68,9 +68,10 @@ folder and the repository.
    - **Discoveries:** what the next slice or the retro should know.
    - **Blocked on:** only when blocked; the question and the stop condition that triggered.
 
-   If this README's Status is `published`, change it to `executing` in the same commit.
+   Leave this README's Status as it is: it tracks planning only, and the issues say what is
+   built ([ADR-0129](../../adr/0129-plan-packs-live-in-docs-plans.md)).
 8. **Close the pack when you finish the last slice.** If every other slice's progress file says
-   `done`, add a **Retro** section to this README in the same PR and set **Status** to `done`.
+   `done`, fill in the **Retro** section of this README in the same PR. Status stays as it is (ADR-0129).
 
 ## Open questions
 

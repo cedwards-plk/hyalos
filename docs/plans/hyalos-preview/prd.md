@@ -54,7 +54,7 @@ Automated behaviour checks use isolated fixtures with no live calls. Only explic
 | Assumption | How to validate | If false | Probe |
 |---|---|---|---|
 | A clean Linux KVM host can meet the documented prerequisites and produce the complete release set. | Follow setup in an empty environment and record required host features and any unlisted steps. | Correct prerequisites and rerun cold setup. | Not run. Needs the build and a clean KVM environment. |
-| The installed Hermes can drive the permitted operations through MCP or restricted CLI commands. | Record its version and protocol exchange, then exercise the selected path with only the documented workflow operations exercised. | Withhold the Hermes demonstration and support claim. | Not run. Needs installed Hermes. The older SDK reproduction is insufficient. |
+| The installed Hermes speaks MCP 2026-07-28. | Record its version, its MCP SDK version, the tools it discovers and the absence of an `initialize` fallback in its log. | Withhold the Hermes demonstration and support claim (ADR-0073). There is no other path. | Held on 2026-12-20: Hermes Agent 1.0.3 with MCP SDK 2.3.0 discovered all 8 tools and ran advisories task 180 against `main` at `03f4ccf` ([#656](https://github.com/hyaloslabs/hyalos/pull/656)). Re-check on the candidate. |
 | The public inputs fit the contract and the customer and operator can reach the live dependencies for repeated trials. | Check current input bounds, notary freshness, provider, test destination and public log access before the series. | Record the blocker and withhold the repeatability claim. | Not run against live services. Archived inputs hit all four bounds in context §2, so check each fetch. |
 
 ## Story map
@@ -96,8 +96,8 @@ As a customer, I want my notary and canary to outlast a shell session.
 
 As a developer, I want a demonstrated path for the versions I use.
 
-- **S-05.1** Given installed Hermes, when I test compatibility before submission, then record the version and revision evidence, use MCP only for stateless 2026-07-28, and demonstrate fixed thin CLI commands for a confirmed incompatible version, labelled CLI-only (context.md §3, ADR-0073).
-- **S-05.2** Given Archon or the selected Hermes path, when I submit the public advisory example, then I receive the three identifiers in M1 and can follow the task through result retrieval. The operator signs and the agent’s user controls handoff, the customer authorises the exact identity, and the user passes the actual identifier outside model prompts. Keep secrets and decisions with their owners. Any agent credential can still call pass_authorisation (context.md §§2–3, 5).
+- **S-05.1** Given installed Hermes, when I test compatibility before submission, then record the version, its MCP SDK and the revision it speaks, and demonstrate it only over MCP 2026-07-28. A version that opens with `initialize` is refused and recorded as unsupported, with no other path (context.md §3, ADR-0073).
+- **S-05.2** Given Archon or the selected Hermes path, when I submit the public advisory example, then I receive the three identifiers in M1 and can follow the task through result retrieval. The operator signs and the agent’s user controls handoff, the customer authorises the exact identity, and the user passes the actual identifier outside model prompts. Keep secrets and decisions with their owners. Any agent credential can still call pass_authorisation, so a client with a tool allowlist leaves it off (context.md §§2–3, 5).
 
 ### S-06 Test another task
 
@@ -161,6 +161,7 @@ Supervision preserves the customer's authority through disconnects and failures.
 |---|---|---|---|
 | S-04.1.e1 | Services enabled | I log out and return | Notary remains available and scheduled check status is visible |
 | S-04.1.e2 | Notary interrupted | Service restarts | Same keys and authorisation state, no fresh budget issued |
+| S-04.1.e3 | Signing key, transport key or sequences file missing | The supervised service starts | The notary exits nonzero, creates nothing and names the customer action |
 | S-04.2.e1 | Pass within 24 hours | I check status | Fresh, with all other authorisation checks still required |
 | S-04.2.e2 | Missing, malformed, future, stale, held or latched state | A session is requested | Refuse and identify the customer action without automatic reset |
 
@@ -170,8 +171,8 @@ Use only the demonstrated client interface and keep human decisions outside the 
 
 | ID | Given | When | Then |
 |---|---|---|---|
-| S-05.1.e1 | Compatible stateless Hermes probe | I run the example | Document the tested MCP path and version |
-| S-05.1.e2 | Older handshake refused | Hermes starts, checks and retrieves the result through fixed CLI commands | Record CLI-only support and agent user handoff |
+| S-05.1.e1 | The installed Hermes check passes | I run the example | Document the tested MCP path, Hermes version and MCP SDK version |
+| S-05.1.e2 | A client version opens with `initialize` | The server refuses it (-32601) | Record that version as unsupported in `docs/operations/mcp.md` and demonstrate nothing for it |
 | S-05.2.e1 | Each demonstrated client | Humans complete the required steps | One job runs and its result identifies the record on success |
 | S-05.2.e2 | Customer supersedes an identifier already handed over | I need the latest round | Explain the first identifier stands and guide stopping the waiting task and starting afresh |
 

@@ -101,6 +101,17 @@ None.
 |---|---|
 | a — prior Slice 6 lines 28–35 and 84, 97–115, 127, verifier guide 5–27 and 54–80, key recovery 26–49, event 17, task guide 42–50, 212–220 and 242–253, advisory replay 1–9, advisory contract 1, attest 704–720, mcp_cmd 1101–1149 | yes |
 
+## Revision after the ADR review — 2026-12-21
+
+Not cold-read. The pack was revised after a review against the ADRs ([PR #655 comments](https://github.com/hyaloslabs/hyalos/pull/655)):
+
+- Hermes: the CLI-only branch is gone. Hermes 1.0.3 speaks MCP 2026-07-28 and ran the advisories task live (#656), so ADR-0073 stands and Slice 5 shrinks to a re-check on the candidate.
+- Notary: Slice 4 adds `notary --existing` (ADR-0162) instead of an external guard with bootstrap and pending-change markers. Round 2's bQ1 and bC1–bC2 resolutions about markers are superseded by it.
+- Every new test script runs in CI from the slice that adds it.
+- `preview/` gets a CLAUDE.md row; the notary's units move to `hyalos-os/notary/systemd/`.
+- Slice 6's harness takes its limits from `generate.parse`.
+- Design §2's continuity checks are a table. README rules 7–8 leave Status alone (ADR-0129).
+
 ## Result
 
 Pass after 3 rounds (3 in this run).
